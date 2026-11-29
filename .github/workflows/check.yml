@@ -138,17 +138,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Commit timestamp
+      - name: Push timestamp to keepalive branch
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          git checkout --orphan keepalive-tmp
+          git rm -rf . >/dev/null 2>&1 || true
           mkdir -p .keepalive
-          date -u +"%Y-%m-%dT%H:%M:%SZ" > .keepalive/last-run.txt
-          git add .keepalive/last-run.txt
-          if git diff --cached --quiet; then
-            echo "内容无变化，跳过提交"
-            exit 0
-          fi
-          git commit -m "chore: 保活 $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
-          git push
+          echo "$ts" > .keepalive/last-run.txt
+          git add -A -f
+          git commit -q -m "chore: keepalive $ts [skip ci]"
+          git push -f origin HEAD:refs/heads/keepalive
+          echo "已推送到 keepalive 分支：$ts"
