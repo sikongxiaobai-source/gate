@@ -24,7 +24,7 @@ on:
 
 permissions:
   actions: read
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -128,8 +128,17 @@ jobs:
           echo "订阅地址：https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/nodes.txt"
           echo "仪表盘：  https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
 
-      - name: Keep repository active
-        if: always()
+  keepalive:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Commit timestamp
         run: |
           set -e
           git config user.name "github-actions[bot]"
