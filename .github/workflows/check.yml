@@ -1,12 +1,12 @@
 name: VPN Gate Node Check
 
-# 定时：每 12 小时触发一次（UTC）。北京时间为 08:00 和 20:00。
+# 定时：每天触发一次（UTC 0 点 = 北京时间 08:00）。
 # 注意：GitHub 调度会延迟几分钟到十几分钟，不要卡点依赖。
 # 保活：每次运行结束会提交一个时间戳文件，避免仓库 60 天无提交导致定时任务被自动停用。
 
 on:
   schedule:
-    - cron: '0 */12 * * *'
+    - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
       max_nodes:
