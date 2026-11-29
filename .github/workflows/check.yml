@@ -1,15 +1,12 @@
 name: VPN Gate Node Check
 
-# 模板仓库默认不配置定时任务：需要自动更新时，把下面的注释替换成你自己的 cron。
-# 注意：GitHub 调度最小间隔约 5 分钟，但通常会延迟几分钟；仓库连续 60 天无提交会让定时任务自动停用。
-#
-# on:
-#   schedule:
-#     - cron: '*/30 * * * *'
+# 定时：每 12 小时触发一次（UTC）。北京时间为 08:00 和 20:00。
+# 注意：GitHub 调度会延迟几分钟到十几分钟，不要卡点依赖。
+# 保活：每次运行结束会提交一个时间戳文件，避免仓库 60 天无提交导致定时任务被自动停用。
 
 on:
   schedule:
-    - cron: '0 */3 * * *'
+    - cron: '0 */12 * * *'
   workflow_dispatch:
     inputs:
       max_nodes:
@@ -26,7 +23,7 @@ on:
         default: '25'
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -129,3 +126,19 @@ jobs:
         run: |
           echo "订阅地址：https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/nodes.txt"
           echo "仪表盘：  https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+
+      - name: Keep repository active
+        if: always()
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p .keepalive
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .keepalive/last-run.txt
+          git add .keepalive/last-run.txt
+          if git diff --cached --quiet; then
+            echo "内容无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore: 保活 $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+          git push
