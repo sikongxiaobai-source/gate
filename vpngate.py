@@ -57,10 +57,39 @@ DEFAULT_OPTIMAL_API = ""
 # 这些入口会在 nodes.txt 里被优先铺到靠前的节点上，因为 get_combined_edge_hosts()
 # 会对池子去重，光在 DEFAULT_EDGE_HOSTS 里重复写是没用的。
 PRIORITY_EDGE_HOSTS = (
+    # —— 已实测可用（2026-12-01 v2rayN 真连接验证）——
     "www.chess.com:8443",
     "codexradar.com:2096",
     "cnllm.com:2096",
+    # —— 兜底：worker 自身域名，不经第三方优选，worker 活着就一定能连 ——
+    "edgetunnel.sikongxiaobai.workers.dev:443",
+    # —— 测试轮候选（DNS 核验指向 CF，可用性未知，待实测后收敛）——
+    "saas.sin.fan:443",
+    "www.mfyx.cn:443",
+    "cf.nyanya.moe:443",
+    "cf.877774.xyz:443",
+    "cdn.204910.best:443",
+    "cdn.ctn32.us.kg:443",
+    "p.etime.vip:443",
+    "cmcc.vvvv.ee:443",
+    "cfsaas.080112.xyz:443",
+    "hk.cf.3666888.xyz:443",
+    "ctsg.cfyx.aliyun.20237737.xyz:443",
+    "china-unicom.cname.cloudflare.468123.xyz:443",
+    "www.trumpgolf.com:443",
+    "constitution.congress.gov:443",
+    "egov.uscis.gov:443",
+    "pure.coupert.com:443",
+    "kali.download:443",
+    "www.giannidelprete.it:443",
+    "api.producthunt.com:443",
+    "elegantthemes.com:443",
+    "w3.org:443",
+    "dnew.cc:443",
+    "cdn.sketch.com:443",
+    "dx.doi.org:443",
 )
+
 PRIORITY_SLOTS = 36  # 让优先级入口覆盖前 36 个节点
 
 # 占位符检测：命中任意一个就认为用户还没配置
@@ -68,6 +97,8 @@ PLACEHOLDER_MARKERS = ("你的", "YOUR_", "YOUR-", "example.com", "yourdomain")
 
 # 静态优选域名池（可用 EDGE_HOSTS 整体覆盖）
 DEFAULT_EDGE_HOSTS = [
+    # —— 兜底：worker 自身域名（不经第三方优选，worker 活着就能连）——
+    "edgetunnel.sikongxiaobai.workers.dev:443",
     # —— 第一段：你本机实测可用的入口（2026-12-01，3 个经 v2rayN 真连接验证）——
     # 重复铺开是有意为之：round-robin 分配，靠前的条目覆盖靠前的节点，
     # 这样日韩的主力节点直接落在已验证入口上。
@@ -962,7 +993,7 @@ def build_outputs(
 def build_nodes_text(data: dict[str, Any], edge_hosts: list[str], cfg: Config) -> str:
     if not edge_hosts:
         raise ConfigError("优选入口池为空，无法生成 nodes.txt")
-    priority = [h for h in edge_hosts if h in PRIORITY_EDGE_HOSTS]
+    priority = [h for h in PRIORITY_EDGE_HOSTS if h in edge_hosts]
     if priority:
         others = [h for h in edge_hosts if h not in priority]
         rounds = max(1, PRIORITY_SLOTS // len(priority))
