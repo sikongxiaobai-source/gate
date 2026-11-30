@@ -90,7 +90,7 @@ PRIORITY_EDGE_HOSTS = (
     "dx.doi.org:443",
 )
 
-PRIORITY_SLOTS = 36  # 让优先级入口覆盖前 36 个节点
+PRIORITY_SLOTS = 39  # 让优先级入口覆盖前 36 个节点
 
 # 占位符检测：命中任意一个就认为用户还没配置
 PLACEHOLDER_MARKERS = ("你的", "YOUR_", "YOUR-", "example.com", "yourdomain")
@@ -993,7 +993,7 @@ def build_outputs(
 def build_nodes_text(data: dict[str, Any], edge_hosts: list[str], cfg: Config) -> str:
     if not edge_hosts:
         raise ConfigError("优选入口池为空，无法生成 nodes.txt")
-    priority = [h for h in PRIORITY_EDGE_HOSTS if h in edge_hosts]
+    priority = ['w3.org:443', 'cdn.204910.best:443', 'dx.doi.org:443', 'saas.sin.fan:443', 'www.chess.com:8443', 'dnew.cc:443', 'egov.uscis.gov:443', 'ctsg.cfyx.aliyun.20237737.xyz:443', 'cmcc.vvvv.ee:443', 'cfsaas.080112.xyz:443', 'codexradar.com:2096', 'cdn.ctn32.us.kg:443', 'cnllm.com:2096', 'w3.org:443', 'cdn.204910.best:443', 'dx.doi.org:443', 'saas.sin.fan:443', 'www.chess.com:8443', 'dnew.cc:443', 'egov.uscis.gov:443', 'ctsg.cfyx.aliyun.20237737.xyz:443', 'cmcc.vvvv.ee:443', 'cfsaas.080112.xyz:443', 'codexradar.com:2096', 'cdn.ctn32.us.kg:443', 'cnllm.com:2096', 'w3.org:443', 'cdn.204910.best:443', 'dx.doi.org:443', 'saas.sin.fan:443', 'www.chess.com:8443', 'dnew.cc:443', 'egov.uscis.gov:443', 'ctsg.cfyx.aliyun.20237737.xyz:443', 'cmcc.vvvv.ee:443', 'cfsaas.080112.xyz:443', 'codexradar.com:2096', 'cdn.ctn32.us.kg:443', 'cnllm.com:2096']
     if priority:
         others = [h for h in edge_hosts if h not in priority]
         rounds = max(1, PRIORITY_SLOTS // len(priority))
