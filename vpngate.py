@@ -53,6 +53,16 @@ DEFAULT_VPNGATE_MIRROR = (
 )
 DEFAULT_OPTIMAL_API = ""
 
+# 实测可用的入口（2026-12-01 用户环境 v2rayN 真连接验证）。
+# 这些入口会在 nodes.txt 里被优先铺到靠前的节点上，因为 get_combined_edge_hosts()
+# 会对池子去重，光在 DEFAULT_EDGE_HOSTS 里重复写是没用的。
+PRIORITY_EDGE_HOSTS = (
+    "www.chess.com:8443",
+    "codexradar.com:2096",
+    "cnllm.com:2096",
+)
+PRIORITY_SLOTS = 36  # 让优先级入口覆盖前 36 个节点
+
 # 占位符检测：命中任意一个就认为用户还没配置
 PLACEHOLDER_MARKERS = ("你的", "YOUR_", "YOUR-", "example.com", "yourdomain")
 
@@ -952,6 +962,11 @@ def build_outputs(
 def build_nodes_text(data: dict[str, Any], edge_hosts: list[str], cfg: Config) -> str:
     if not edge_hosts:
         raise ConfigError("优选入口池为空，无法生成 nodes.txt")
+    priority = [h for h in edge_hosts if h in PRIORITY_EDGE_HOSTS]
+    if priority:
+        others = [h for h in edge_hosts if h not in priority]
+        rounds = max(1, PRIORITY_SLOTS // len(priority))
+        edge_hosts = priority * rounds + others
     lines: list[str] = []
     seen_links: set[str] = set()
     index = 0
