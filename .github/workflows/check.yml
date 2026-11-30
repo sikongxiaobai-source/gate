@@ -23,10 +23,7 @@ on:
         default: '25'
 
 permissions:
-  actions: read
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: gate-check
@@ -36,9 +33,6 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -111,17 +105,26 @@ jobs:
           cat /tmp/pages.json 2>/dev/null || true
           exit 1
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: public
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Publish to gh-pages
+        run: |
+          set -e
+          if [ ! -f public/nodes.txt ]; then
+            echo "::error::public/nodes.txt 不存在，发布中止"
+            exit 1
+          fi
+          STAGE=$(mktemp -d)
+          cp -r public/. "$STAGE/"
+          touch "$STAGE/.nojekyll"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan gh-pages-tmp
+          git rm -rf . >/dev/null 2>&1 || true
+          rm -rf public
+          cp -r "$STAGE/." .
+          git add -A -f
+          git commit -q -m "deploy: $(date -u +%FT%TZ) [skip ci]"
+          git push -f origin HEAD:refs/heads/gh-pages
+          echo "已发布到 gh-pages 分支"
 
       - name: Show site URL
         run: |
